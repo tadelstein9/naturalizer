@@ -20,7 +20,8 @@ instead of against zero.
 
 ```
 python3 build_baseline.py ~/Voice-corpus/tom-own-prose/linux-journal \
-        --label tom-linux-journal --ext .txt
+        --label tom-linux-journal --ext .txt \
+        --compare 'machine-USAGE=~/Skills/eos/docs/USAGE-*.md'
 
 python3 report.py DRAFT.md --baseline baselines/tom-linux-journal.json
 
@@ -43,6 +44,20 @@ Per check, across the control files: the pooled rate, the per-file mean and samp
 standard deviation, the median, the 90th and 95th percentiles, the maximum, the share of
 files that never hit the check, and every per-file rate. The rates are kept so a report
 can rank a draft against the real distribution rather than a summary of it.
+
+## Two harnesses agreed, then became one
+
+Grok built its own step-1 harness the same afternoon, at
+`~/Projects/naturalizer/baseline_harness.py`. Every number matched: the eight pooled
+rates, §7's mean of 0.60 with a standard deviation of 0.82 and a maximum of 3.34, the
+22.32 curly-quote outlier, and its 47.6% hit rate against this one's 52.4% of files at
+zero. Both imported `eight_checks.py` instead of restating the lists, which is why they
+could agree.
+
+Its distribution table was the better display and is now `print_distribution` here; its
+side-by-side corpus view is `--compare`. That harness has been deleted, so there is one
+program again. Two implementations agreeing is worth knowing once and not worth
+maintaining twice.
 
 ## The distributions mostly do not support a z-score
 
