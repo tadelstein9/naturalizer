@@ -1,0 +1,184 @@
+# Naturalizer — the baseline harness
+
+Build step 1 of the proposal: score a draft against an author's own measured rates
+instead of against zero.
+
+## What is here
+
+| file | job |
+|---|---|
+| `checks.py` | the check registry. Imports `eight_checks.py`; it does not restate the word lists |
+| `build_baseline.py` | walk a control corpus, write a baseline JSON |
+| `report.py` | score one draft against a baseline |
+| `selftest.py` | leave-one-out: how often the rule accuses the author's own prose |
+| `constraints.py` | the rules that need no baseline, pass or fail with line numbers |
+| `cluster.py` | K different checks inside W words |
+| `validate_cluster.py` | the grid: control flagged against machine flagged, at every K and W |
+| `baselines/tom-linux-journal.json` | 105 files, 143,189 words |
+
+## Running it
+
+```
+python3 build_baseline.py ~/Voice-corpus/tom-own-prose/linux-journal \
+        --label tom-linux-journal --ext .txt
+
+python3 report.py DRAFT.md --baseline baselines/tom-linux-journal.json
+
+python3 selftest.py ~/Voice-corpus/tom-own-prose/linux-journal --ext .txt --strict
+```
+
+## One counter, not three
+
+`checks.py` imports `~/.claude/skills/prose-audit/scripts/eight_checks.py` and reads its
+`CHECKS` list. Override the path with `NATURALIZER_EIGHT_CHECKS`. Nothing here copies a
+word list, because there are already four identical copies of that file on this machine
+and a second, different counter beside it: `prose-audit/scripts/count.py` carries
+Strunk's padding list (*"owing to the fact that"*), `eight_checks.py` carries humanizer's
+§23 (*"in order to"*). Both are called filler and they share no strings. A third
+implementation would produce a third answer.
+
+## What a baseline holds
+
+Per check, across the control files: the pooled rate, the per-file mean and sample
+standard deviation, the median, the 90th and 95th percentiles, the maximum, the share of
+files that never hit the check, and every per-file rate. The rates are kept so a report
+can rank a draft against the real distribution rather than a summary of it.
+
+## The distributions mostly do not support a z-score
+
+Built against the Linux Journal corpus:
+
+| check | pooled/1k | mean/1k | sd | p95/1k | files at zero | distribution |
+|---|---|---|---|---|---|---|
+| AI vocabulary §7 | 0.64 | 0.60 | 0.82 | 2.44 | 52% | usable |
+| copula avoidance §8 | 0.17 | 0.15 | 0.38 | 1.00 | 84% | sparse |
+| filler phrases §23 | 0.13 | 0.13 | 0.33 | 0.68 | 84% | sparse |
+| stacked hedging §24 | 0.13 | 0.10 | 0.27 | 0.70 | 86% | sparse |
+| hyphenated pairs §26 | 0.16 | 0.14 | 0.31 | 0.71 | 82% | sparse |
+| signposting §28 | 0.01 | 0.01 | 0.10 | 0.00 | 99% | sparse |
+| aphorism formulas §32 | 0.00 | 0.00 | 0.00 | 0.00 | 100% | sparse |
+| curly quotes §18 | 0.54 | 0.64 | 2.58 | 3.31 | 88% | sparse |
+
+The pooled column reproduces the 2026-08-10 measurement exactly, which is the harness
+agreeing with the run it was built from.
+
+Seven of the eight are spikes at zero: four files in five never hit the check at all. A
+mean and a sigma computed on that shape are arithmetic without description, so
+`build_baseline.py` marks the distribution unusable and `report.py` prints no z for it.
+Percentile rank against the stored rates carries those checks instead — it assumes
+nothing about the shape.
+
+## The flagging rule, and what it costs
+
+A finding needs both gates: a rate above the top of the author's range, and at least
+`--min-hits` raw hits. The second gate exists because one instance in four hundred words
+is 2.5/1k and means nothing.
+
+Leave-one-out over the 105 files, each scored against a baseline built from the other
+104:
+
+| rule | files accused of writing like a machine |
+|---|---|
+| above the 95th percentile, min-hits 3 | 11 of 105 (10%) |
+| above the 95th percentile, min-hits 5 | 7 of 105 (7%) |
+| above the corpus maximum, min-hits 3 | 2 of 105 (2%) |
+
+The p95 rule cannot do better than about this. A 95th percentile flags five per cent of
+files per check by construction, and eight checks each flagging their own top five per
+cent unite to roughly ten. Raising `--min-hits` trims the short files and then stops
+paying. Only the above-maximum rule, or a cluster requirement, gets below it.
+
+The instrument still fires: a 124-word probe stuffed with §7 vocabulary reads 185.48/1k,
+z +226, above the corpus maximum on six checks. The zeros above are real zeros.
+
+## The constraint pack
+
+Build step 2. A constraint is a line someone drew, so it reports pass or fail with a
+location and no percentile beside it.
+
+| rule | level |
+|---|---|
+| §14 em dashes, en dashes, spaced double hyphens | hard |
+| §18 emoji | hard |
+| §19 curly quotation marks | hard |
+| §16 inline-header list items | structural |
+| §17 title case in headings | structural |
+| §15 boldface | reported, no verdict |
+
+§15 is not a constraint. Overuse is a rate, a rate needs a control, and the control is
+plain text that cannot hold markdown. It prints its count and says so. Curly apostrophes
+are counted apart from §19 for the same reason in miniature: every editor curls a
+contraction, and `’` between two letters is not the same character as `”` around a
+sentence.
+
+Code is excluded before anything is counted — fenced blocks, indented blocks, inline
+spans. A `--min-hits` in a shell line is not a dash violation, and a technical draft is
+mostly shell lines. Exit status is 1 on a hard violation, so `grok-audit.sh` can gate on
+it.
+
+### Whose rule is it
+
+Run over the 105 Linux Journal files, the pack fails the author's own published prose:
+
+| profile | files breaking a hard rule |
+|---|---|
+| `machine-draft` (all rules) | 15 of 105 (14%) |
+| `author-prose` (§19 and §17 demoted) | 11 of 105 (10%) |
+
+The remaining 10% is the dash rule: 21 em dashes and 10 spaced double hyphens got past a
+copy desk that ran the corpus at 0.15/1k. The same author's unedited prose runs 3.8, so
+on his own narrative the rule would fail nearly every file. That is not a defect in the
+counting. It is the rule belonging to the machine's draft and not to him, which is what
+the profiles and humanizer's own Voice Calibration exception (`--allow-dashes`) are for.
+
+## The cluster counter, and what it found
+
+Build step 4. A cluster is K *different* checks inside a window of W words. Different is
+the load-bearing word: three hits of one check is a writer with a habit, and the control
+corpus is full of those.
+
+It works. The 124-word probe returns one cluster holding seven distinct checks.
+
+It also settles the false-positive question. Control files holding at least one cluster,
+signals only:
+
+| window | checks | control flagged | machine flagged |
+|---|---|---|---|
+| 100 | 3 | 0 of 105 | 0 of 5 |
+| 150 | 3 | 0 of 105 | 0 of 5 |
+| 200 | 3 | 2 of 105 (2%) | 0 of 5 |
+| 200 | 4 | 0 of 105 | 0 of 5 |
+| 300 | 3 | 6 of 105 (6%) | 0 of 5 |
+
+The left column is the win: clustering takes the author's own prose to zero, where no
+single-check threshold got below about ten per cent.
+
+The right column is the problem. **The machine sample never clusters, because it never
+fires anything.** With code excluded, all five files return zero signal hits between
+them:
+
+| file | words | signal hits |
+|---|---|---|
+| USAGE-american-usage.md | 734 | 0 |
+| USAGE-concision.md | 616 | 0 |
+| USAGE-prose-audit.md | 423 | 0 |
+| USAGE-quote-check.md | 727 | 0 |
+| USAGE-session-writeup.md | 1,046 | 0 |
+
+So the combining rule is not the bottleneck. The word lists are. Eight checks quoted
+from humanizer's own catalogue of machine tells find nothing in 3,546 words of machine
+prose, and the six curly quotes counted on 2026-08-10 turn out to sit inside indented
+examples, which is markup rather than writing.
+
+One caveat against reading that as proof: those five documents were written under an
+author's own prose rules, which forbid most of this vocabulary by name. They are machine
+prose that was steered. A neutral sample — a model writing unconstrained — is what item
+C in the proposal asks for, and until it exists neither the quarantine nor the kill list
+can be settled.
+
+## Quarantine
+
+Six checks scored higher on the author's published prose than on the machine sample on
+2026-08-10. They count and they print. They may not convict, and `report.py` labels them
+in every table. A 4,529-word machine sample is too thin to retire a check permanently;
+the kill list waits for a larger one.
