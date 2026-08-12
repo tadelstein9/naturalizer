@@ -55,13 +55,20 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--control", default=str(CONTROL))
     ap.add_argument("--machine", default=str(MACHINE))
+    # The globs were hardcoded and the directories were not, so pointing --machine
+    # at a corpus of .txt files matched nothing and the run died claiming the
+    # corpus was empty. It was the pattern that was empty.
+    ap.add_argument("--control-glob", default="*.txt")
+    ap.add_argument("--machine-glob", default="USAGE-*.md")
     ap.add_argument("--include-constraints", action="store_true")
     args = ap.parse_args(argv)
 
-    control = load(args.control, "*.txt", strip_code=False)
-    machine = load(args.machine, "USAGE-*.md", strip_code=True)
-    if not control or not machine:
-        raise SystemExit("one of the two corpora is empty")
+    control = load(args.control, args.control_glob, strip_code=False)
+    machine = load(args.machine, args.machine_glob, strip_code=True)
+    for label, docs, where, pattern in (("control", control, args.control, args.control_glob),
+                                        ("machine", machine, args.machine, args.machine_glob)):
+        if not docs:
+            raise SystemExit(f"the {label} corpus is empty: no {pattern} under {where}")
 
     print(f"control: {len(control)} files from {args.control}")
     print(f"machine: {len(machine)} files from {args.machine}")
