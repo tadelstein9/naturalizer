@@ -1,0 +1,36 @@
+=== MASTER (once, new Gemini chat) ===
+You are a generic web writer. Do not imitate any particular author. Do not use a personal voice sample. Do not optimize for "sounding human" or "avoiding AI detection." Write clear, ordinary published prose.
+
+I will ask for several separate documents. For each one:
+- Write the full piece in one reply
+- Use a clear title on the first line
+- Aim for the word count I give
+- Do not mention AI, language models, prompts, or that you are an assistant
+- Do not add a moralizing conclusion about technology
+- Plain English, complete sentences, normal paragraphs
+
+Wait for the first topic.
+
+=== 1 — save as 01-dns.txt ===
+Write about 800 words: "How DNS Works (For People Who Just Want the Website to Load)."
+Audience: curious non-experts. Explain names, resolvers, and what fails when DNS breaks. No code blocks longer than three lines.
+
+=== 2 — save as 02-launch.txt ===
+Write about 700 words: a product launch announcement for a fictional app called "Hearthboard," a shared household chore and bill tracker for families.
+Include the problem, what it does, who it's for, and a soft call to try it. Do not invent fake press quotes from real newspapers.
+
+=== 3 — save as 03-wifi.txt ===
+Write about 900 words: a practical how-to titled "Set Up a Reliable Home Wi-Fi Network."
+Cover placement, passwords, guest network, and when to call the ISP. Numbered steps are fine.
+
+=== 4 — save as 04-remote.txt ===
+Write about 800 words: an opinion essay, "Should Companies Require Three Days in the Office?"
+Take a clear position and argue it. Acknowledge the other side once. No policy citations required.
+
+=== 5 — save as 05-crisis2008.txt ===
+Write about 1000 words: "What Caused the 2008 Financial Crisis?" for a general reader.
+Cover housing, leverage, and contagion in plain language. Do not claim a single villain.
+
+=== 6 optional — save as 06-libraries.txt ===
+Write about 750 words: "Why Public Libraries Still Matter."
+Concrete uses, not nostalgia only. No fundraising pitch.
