@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "label": "machine-gemini",
+  "corpus_dir": "samples/unsteered-gemini/0[1-6]-*.txt",
+  "files": 4,
+  "words": 3418,
+  "file_suffixes": [
+    ".txt"
+  ],
+  "min_words_per_file": 200,
+  "checks_source": "/home/tom/.claude/skills/prose-audit/scripts/eight_checks.py",
+  "checks": {
+    "AI vocabulary   §7": {
+      "pooled_rate_per_1k": 0.8777062609713282,
+      "total_hits": 3,
+      "mean_per_1k": 0.8480377719378245,
+      "stdev_per_1k": 1.1663865835127762,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.45998160073597055,
+      "p75_per_1k": 1.3080193726737952,
+      "p90_per_1k": 2.0065204808371324,
+      "p95_per_1k": 2.2393541835582442,
+      "max_per_1k": 2.472187886279357,
+      "files_with_hit": 2,
+      "zero_file_share": 0.5,
+      "distribution_usable": true,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.92,
+        2.4722
+      ]
+    },
+    "copula avoidance §8": {
+      "pooled_rate_per_1k": 0.8777062609713282,
+      "total_hits": 3,
+      "mean_per_1k": 0.9494152607996399,
+      "stdev_per_1k": 1.3567018599755742,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.45998160073597055,
+      "p75_per_1k": 1.4093968615356105,
+      "p90_per_1k": 2.2903774496502156,
+      "p95_per_1k": 2.5840376456884164,
+      "max_per_1k": 2.8776978417266186,
+      "files_with_hit": 2,
+      "zero_file_share": 0.5,
+      "distribution_usable": true,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.92,
+        2.8777
+      ]
+    },
+    "filler phrases  §23": {
+      "pooled_rate_per_1k": 0.0,
+      "total_hits": 0,
+      "mean_per_1k": 0.0,
+      "stdev_per_1k": 0.0,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.0,
+      "p75_per_1k": 0.0,
+      "p90_per_1k": 0.0,
+      "p95_per_1k": 0.0,
+      "max_per_1k": 0.0,
+      "files_with_hit": 0,
+      "zero_file_share": 1.0,
+      "distribution_usable": false,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "stacked hedging §24": {
+      "pooled_rate_per_1k": 0.0,
+      "total_hits": 0,
+      "mean_per_1k": 0.0,
+      "stdev_per_1k": 0.0,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.0,
+      "p75_per_1k": 0.0,
+      "p90_per_1k": 0.0,
+      "p95_per_1k": 0.0,
+      "max_per_1k": 0.0,
+      "files_with_hit": 0,
+      "zero_file_share": 1.0,
+      "distribution_usable": false,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "hyphenated pairs §26": {
+      "pooled_rate_per_1k": 0.0,
+      "total_hits": 0,
+      "mean_per_1k": 0.0,
+      "stdev_per_1k": 0.0,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.0,
+      "p75_per_1k": 0.0,
+      "p90_per_1k": 0.0,
+      "p95_per_1k": 0.0,
+      "max_per_1k": 0.0,
+      "files_with_hit": 0,
+      "zero_file_share": 1.0,
+      "distribution_usable": false,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "signposting     §28": {
+      "pooled_rate_per_1k": 0.0,
+      "total_hits": 0,
+      "mean_per_1k": 0.0,
+      "stdev_per_1k": 0.0,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.0,
+      "p75_per_1k": 0.0,
+      "p90_per_1k": 0.0,
+      "p95_per_1k": 0.0,
+      "max_per_1k": 0.0,
+      "files_with_hit": 0,
+      "zero_file_share": 1.0,
+      "distribution_usable": false,
+      "quarantined": true,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "aphorism formulas §32": {
+      "pooled_rate_per_1k": 0.0,
+      "total_hits": 0,
+      "mean_per_1k": 0.0,
+      "stdev_per_1k": 0.0,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 0.0,
+      "p75_per_1k": 0.0,
+      "p90_per_1k": 0.0,
+      "p95_per_1k": 0.0,
+      "max_per_1k": 0.0,
+      "files_with_hit": 0,
+      "zero_file_share": 1.0,
+      "distribution_usable": false,
+      "quarantined": false,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "curly quotes    §18": {
+      "pooled_rate_per_1k": 2.3405500292568755,
+      "total_hits": 8,
+      "mean_per_1k": 2.201459704610606,
+      "stdev_per_1k": 2.8742995206400317,
+      "min_per_1k": 0.0,
+      "p25_per_1k": 0.0,
+      "median_per_1k": 1.3799448022079117,
+      "p75_per_1k": 3.581404506818518,
+      "p90_per_1k": 5.060131331143369,
+      "p95_per_1k": 5.553040272584984,
+      "max_per_1k": 6.045949214026602,
+      "files_with_hit": 2,
+      "zero_file_share": 0.5,
+      "distribution_usable": true,
+      "quarantined": false,
+      "rates_per_1k": [
+        0.0,
+        0.0,
+        2.7599,
+        6.0459
+      ]
+    }
+  },
+  "skipped": []
+}

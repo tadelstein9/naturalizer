@@ -1,0 +1,31 @@
+Copyright 2026 Tom Adelstein
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+--------------------------------------------------------------------------
+
+vendor/eight_checks.py carries word lists quoted from humanizer v2.9.1,
+section by section, so that each check traces to its author's definition
+rather than to a paraphrase.
+
+    humanizer — https://github.com/blader/humanizer
+    MIT License, Copyright (c) 2025 Siqi Chen
+
+The MIT license text is reproduced in vendor/LICENSE-humanizer.
+
+Those word lists were themselves compiled by WikiProject AI Cleanup, a group
+of Wikipedia editors who spent two years cataloguing the habits that gave
+machine-written articles away, and published the catalogue in August 2025.
+
+This project reaches a different conclusion about the lists than either
+source does. The disagreement is measured, not asserted: see README.md.

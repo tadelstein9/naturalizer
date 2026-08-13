@@ -1,7 +1,45 @@
-# Naturalizer — the baseline harness
+# Naturalizer
 
-Build step 1 of the proposal: score a draft against an author's own measured rates
-instead of against zero.
+Detectors for machine-written prose fire against zero: every hit is a tell, whoever wrote
+it. Run one against your own published work and see what happens.
+
+Here is what happened. Eight countable checks, quoted from `blader/humanizer` section by
+section, run over 105 articles one writer published in *Linux Journal* between 2003 and
+2005, 143,189 words, the last of them seventeen years before ChatGPT. Then the same eight
+over machine prose.
+
+**Six of the eight scored higher on the human.** Ninety-two instances of the AI-vocabulary
+list in the human's writing and none in the machine's.
+
+This is the harness built afterwards. It keeps the half of that catalogue that works,
+scores the other half against the writer's own measured rates instead of against zero, and
+refuses to say a document was written by a machine, because nothing it measures supports
+that sentence.
+
+## Running it
+
+Python 3, no dependencies.
+
+```
+git clone https://github.com/tadelstein9/naturalizer
+cd naturalizer
+
+python3 constraints.py DRAFT.md
+python3 report.py DRAFT.md --baseline baselines/tom-linux-journal.json
+python3 cluster.py DRAFT.md
+```
+
+The shipped baselines measure one writer. They are there so the tool runs out of the box
+and so the numbers below can be checked, not because anyone else should be scored against
+them. Build your own from your own published work:
+
+```
+python3 build_baseline.py ~/my-published-writing --label me --ext .txt
+python3 report.py DRAFT.md --baseline baselines/me.json
+```
+
+`vendor/eight_checks.py` carries the word lists. If you already run `prose-audit`, its copy
+is used instead, so the two tools cannot drift apart on one machine.
 
 ## What is here
 

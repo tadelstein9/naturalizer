@@ -16,12 +16,25 @@ import importlib.util
 import os
 from pathlib import Path
 
-EIGHT_CHECKS_PATH = Path(
-    os.environ.get(
-        "NATURALIZER_EIGHT_CHECKS",
-        Path.home() / ".claude/skills/prose-audit/scripts/eight_checks.py",
-    )
-).expanduser()
+VENDORED = Path(__file__).resolve().parent / "vendor/eight_checks.py"
+INSTALLED = Path.home() / ".claude/skills/prose-audit/scripts/eight_checks.py"
+
+
+def _resolve():
+    """An installed copy wins over the vendored one.
+
+    On a machine that already runs prose-audit, that file is the counter of
+    record and this tool must agree with it rather than fork quietly. On a fresh
+    clone it does not exist, so the repository carries `vendor/eight_checks.py`
+    to make the checkout runnable. Override either with NATURALIZER_EIGHT_CHECKS.
+    """
+    override = os.environ.get("NATURALIZER_EIGHT_CHECKS")
+    if override:
+        return Path(override).expanduser()
+    return INSTALLED if INSTALLED.is_file() else VENDORED
+
+
+EIGHT_CHECKS_PATH = _resolve()
 
 
 def _load_eight_checks():
