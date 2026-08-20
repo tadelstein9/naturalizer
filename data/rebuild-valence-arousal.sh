@@ -6,9 +6,9 @@
 # arousal, and dominance for 13,915 English lemmas. Behavior Research
 # Methods, 45(4), 1191-1207. https://doi.org/10.3758/s13428-012-0314-x
 #
-# The norms are not redistributed here. They belong to their authors and
-# this fetches them from the archive the research community maintains.
-# Cite the paper wherever you report a figure that came out of them.
+# valence-arousal.tsv ships in this repository. This script rebuilds it
+# from the source release when the norms are revised. Cite the paper when
+# you report a figure that came out of it.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

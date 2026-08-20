@@ -239,7 +239,6 @@ the kill list waits for a larger one.
 ## mood-lint — does the prose modulate, or sit flat?
 
 ```
-bash data/fetch-valence-arousal.sh
 scripts/mood-lint FILE
 scripts/mood-lint --windows FILE
 ```
@@ -286,12 +285,64 @@ yours.
 
 ### The norms
 
-Warriner, A.B., Kuperman, V., & Brysbaert, M. (2013). Norms of valence,
-arousal, and dominance for 13,915 English lemmas. *Behavior Research
-Methods*, 45(4), 1191-1207. The norms belong to their authors and are not
-redistributed here; `data/fetch-valence-arousal.sh` retrieves them. Cite
-the paper wherever you report a figure that came out of them.
+`data/valence-arousal.tsv`, 13,915 lemmas. From Warriner, A.B.,
+Kuperman, V., & Brysbaert, M. (2013). Norms of valence, arousal, and
+dominance for 13,915 English lemmas. *Behavior Research Methods*, 45(4),
+1191-1207. Cite the paper when you report a figure that came out of it.
+`data/rebuild-valence-arousal.sh` regenerates the file from the source
+release.
 
 ```
 python3 tests/test-mood-lint.py
 ```
+
+## The canon as a second control
+
+The argument of this repository is that a check firing against zero says
+nothing, because the author fires too. That was measured against one
+living writer. Six more now sit beside him, and they were not chosen for
+convenience: they are the writers people name when they name good English
+prose.
+
+`baselines/canon-six-writers.json`, and one apiece for each writer. 237
+chapters, 638,056 words, two centuries, four genres — Austen, Twain,
+Dickens, Thoreau, Douglass, Joyce, split by chapter so every check has a
+distribution rather than a single number.
+
+Pooled rate per 1,000 words:
+
+| check | canon | Linux Journal | Substack | machine |
+|---|---|---|---|---|
+| AI vocabulary §7 | 0.18 | 0.64 | **1.01** | 0.88 |
+| copula avoidance §8 | 0.01 | 0.17 | 0.11 | **0.88** |
+| filler phrases §23 | 0.04 | **0.13** | 0.03 | 0.00 |
+| stacked hedging §24 | 0.13 | **0.13** | 0.02 | 0.00 |
+| hyphenated pairs §26 | 0.01 | **0.16** | 0.00 | 0.00 |
+| signposting §28 | 0.00 | 0.01 | 0.00 | 0.00 |
+| aphorism formulas §32 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+One check of seven separates a machine from a person in the direction
+anyone expects: copula avoidance, 0.88 against the canon's 0.01. Three
+run backwards — the living author scores above the machine on AI
+vocabulary, filler phrases, stacked hedging and hyphenated pairs. Two
+never fire at all: **signposting does not occur once in 638,056 words of
+canonical English prose**, and neither does an aphorism formula.
+
+That is the same result this repository found against one writer,
+reproduced against six who have been read for two hundred years. A word
+list pointed at zero is not measuring what it claims to measure.
+
+The machine control here is thin — 3,418 words across four files — and it
+deserves a larger one. The canon baselines do not depend on it: the
+backwards checks run backwards against the canon alone.
+
+### Building your own
+
+```
+python3 build_baseline.py --label yourname --ext .txt path/to/your/corpus
+```
+
+Split long works so each check gets a spread. A single novel is one file
+and one number; the same novel by chapter is sixty files and a
+distribution, and the distribution is what tells you whether a draft's
+rate is unusual.

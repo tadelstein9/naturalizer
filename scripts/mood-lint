@@ -200,13 +200,7 @@ def main(args):
         return 0
     table = norms()
     if not table:
-        print("mood-lint: the affective norms are not here yet.\n", file=sys.stderr)
-        print("  bash data/fetch-valence-arousal.sh\n", file=sys.stderr)
-        print("They are Warriner, Kuperman & Brysbaert (2013) and they belong to",
-              file=sys.stderr)
-        print("their authors, so this repository fetches them rather than",
-              file=sys.stderr)
-        print("carrying a copy. Looked in:", file=sys.stderr)
+        print("mood-lint: valence-arousal.tsv not found. Looked in:", file=sys.stderr)
         for d in DATA:
             print(f"  {os.path.normpath(d)}", file=sys.stderr)
         return 0
