@@ -235,3 +235,63 @@ Six checks scored higher on the author's published prose than on the machine sam
 2026-08-10. They count and they print. They may not convict, and `report.py` labels them
 in every table. A 4,529-word machine sample is too thin to retire a check permanently;
 the kill list waits for a larger one.
+
+## mood-lint — does the prose modulate, or sit flat?
+
+```
+bash data/fetch-valence-arousal.sh
+scripts/mood-lint FILE
+scripts/mood-lint --windows FILE
+```
+
+The same argument as the rest of this repository, pointed at atmosphere.
+A writer asked to judge machine prose says the mood does not fit the
+scene. Measured, the fault is usually not a wrong mood. It is no weather:
+a clerk facing a deadline and a county losing its revenue arrive at the
+same emotional altitude, because the prose never changes altitude.
+
+mood-lint walks the text in 250-word windows, takes each window's mean
+valence from the Warriner norms, and asks how far those means move. It
+never asks whether a window is correct. Valence SD across windows,
+measured 2026-08-20:
+
+| | |
+|---|---|
+| Douglass, *Narrative* | 0.267 |
+| Joyce, *Dubliners* | 0.217 |
+| Twain, *Huckleberry Finn* | 0.213 |
+| Austen, *Pride and Prejudice* | 0.211 |
+| Dickens, *Great Expectations* | 0.209 |
+| Thoreau, *Walden* | 0.206 |
+| one author's journalism, 137k words | 0.163 |
+| a finished novel by the same author | 0.153 |
+| machine analysis, 6.8k words | 0.105 |
+
+Six writers, two centuries, four genres, inside a hair of each other.
+
+### A chapter cannot be judged
+
+Twelve chapters of one finished novel — six revisions, beta readers,
+done — ran from 0.073 to 0.179 while the whole book ran 0.153. A verdict
+therefore needs 100 windows, about 25,000 words. Below that the figure
+prints and no judgment is made. Compare whole works, or compare a
+chapter only against the same writer's other chapters.
+
+### What it will not do
+
+It will not tell you what mood a page should have had. That judgment
+belongs to whoever knows the scene, and no counter will ever reach it.
+The program can tell you a page has no weather. What weather it needed is
+yours.
+
+### The norms
+
+Warriner, A.B., Kuperman, V., & Brysbaert, M. (2013). Norms of valence,
+arousal, and dominance for 13,915 English lemmas. *Behavior Research
+Methods*, 45(4), 1191-1207. The norms belong to their authors and are not
+redistributed here; `data/fetch-valence-arousal.sh` retrieves them. Cite
+the paper wherever you report a figure that came out of them.
+
+```
+python3 tests/test-mood-lint.py
+```

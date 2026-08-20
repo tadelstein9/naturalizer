@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""mood-lint — prose that sits at one temperature for pages.
+
+Tom, 2026-08-20: "the mood does not fit the circumstances where the
+scene lives." The measurement says the fault is not a wrong mood. It is
+NO WEATHER — a machine writes a clerk facing a deadline and a county
+losing its revenue at exactly the same emotional altitude, because it
+never changes altitude.
+
+  mood-lint FILE [FILE ...]        report
+  mood-lint --windows FILE         print every window, warmest to coldest
+  mood-lint --window N FILE        window size in words (default 250)
+
+Reports. Never rewrites. This program can tell you a page has no
+weather. It cannot tell you what weather the page should have had, and
+it never will — that judgment belongs to the person who knows the scene.
+
+HOW IT READS
+
+Warriner, Kuperman & Brysbaert (2013) rated 13,915 English lemmas for
+valence (1 miserable - 9 happy) and arousal (1 calm - 9 excited). The
+program walks the prose in windows, takes each window's mean valence,
+and asks how far those means MOVE across the text. It never asks whether
+any single window is correct.
+
+MEASURED 2026-08-20 — valence SD across 250-word windows:
+
+  Douglass, Narrative                0.267
+  Joyce, Dubliners                   0.217
+  Twain, Huckleberry Finn            0.213
+  Austen, Pride and Prejudice        0.211
+  Dickens, Great Expectations        0.209
+  Thoreau, Walden                    0.206
+  ------------------------------------------ the canon, 0.206 to 0.267
+  Tom, Linux Journal                 0.166
+  Tom, Substack                      0.157
+  Tom, the novel                     0.152
+  ------------------------------------------ Tom, 0.152 to 0.166
+  a muscle draft                     0.170
+  this seat, sources file            0.134
+  this seat, proposal                0.105   <- flattest measured
+
+Six writers, two centuries, four genres, and they land inside a hair of
+each other. That is not a style. It is a property of prose a person
+wrote.
+
+WHAT IT CANNOT SEE, AND THIS IS THE IMPORTANT PART
+
+A CHAPTER CANNOT BE JUDGED. Measured 2026-08-20 across the twelve
+chapters of one finished novel — six revisions, beta readers, done:
+
+    ch1  0.120    ch5  0.073    ch9   0.155
+    ch2  0.177    ch6  0.122    ch10  0.134
+    ch3  0.137    ch7  0.179    ch11  0.157
+    ch4  0.174    ch8  0.140    ch12  0.090
+
+    the whole book                    0.153
+
+Lowest 0.073, highest 0.179, in one book by one author in one season. An
+earlier version of this program judged at eight windows and would have
+told him chapter 5 had no weather and chapter 7 was fine. Both sentences
+would have been noise.
+
+So the verdict now needs 100 windows, about 25,000 words. Below that the
+figure gets printed and no judgment gets made. Judge whole works. Use a
+chapter's number only against the same author's other chapters, never
+against a band measured on books.
+
+A reference document or a price list may also sit flat honestly. The
+comparison that means something is a chapter against that writer's own
+chapters, or a book against books.
+
+Skips fenced code, headings, tables, block quotations and URLs. Always
+exits 0.
+
+Tom, 2026-08-20. Data: prose-gate/data/valence-arousal.tsv.
+See additions-not-absences-2026-08-20.md.
+"""
+import os
+import re
+import statistics
+import sys
+
+FLOOR = 0.150          # just under the bottom of Tom's measured band (0.152),
+                       # so the author's own prose passes its own test
+THIN = 0.120           # below this, no weather at all
+MIN_WINDOWS = 100        # see WHAT IT CANNOT SEE — a chapter is not enough
+
+DATA = [
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data",
+                 "valence-arousal.tsv"),
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "data",
+                 "valence-arousal.tsv"),
+    os.path.expanduser("~/research-to-book-pipeline/prose-gate/data/valence-arousal.tsv"),
+]
+WORD = re.compile(r"[A-Za-z][A-Za-z'\-]+")
+SKIP = re.compile(r"^\s*(?:#{1,6}\s|\||>|!\[|\s*[-*=]{3,}\s*$|https?://|<[a-zA-Z/])")
+
+# Note on dialogue, since the sister filters skip it. Speech STAYS. A
+# character shouting is part of a scene's temperature, and cutting the
+# dialogue out of a novel would flatten the very thing this measures.
+# Markup goes, because "div class scene break" is four words of typesetting
+# carrying valence they never earned.
+
+
+def norms():
+    for path in DATA:
+        if os.path.exists(path):
+            table = {}
+            with open(path, encoding="utf-8") as fh:
+                for line in fh:
+                    if line.startswith("#"):
+                        continue
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) == 3:
+                        table[parts[0]] = (float(parts[1]), float(parts[2]))
+            return table
+    return {}
+
+
+def prose(path):
+    with open(path, encoding="utf-8", errors="ignore") as fh:
+        raw = fh.read()
+    keep, fenced = [], False
+    for line in raw.split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or SKIP.match(line):
+            continue
+        keep.append(line)
+    return " ".join(" ".join(keep).split())
+
+
+def windows(text, table, size):
+    words = [w.lower() for w in WORD.findall(text)]
+    out = []
+    for i in range(0, max(1, len(words) - size + 1), size):
+        chunk = [table[w] for w in words[i:i + size] if w in table]
+        if len(chunk) < size // 6:
+            continue
+        out.append((i, statistics.mean(c[0] for c in chunk),
+                    statistics.mean(c[1] for c in chunk),
+                    " ".join(words[i:i + 12])))
+    return out, len(words)
+
+
+def report(path, table, size, show_windows):
+    text = prose(path)
+    wins, total = windows(text, table, size)
+    if len(wins) < 3:
+        print(f"mood-lint: {path} — too little prose to read a temperature")
+        return
+    vs = [w[1] for w in wins]
+    ars = [w[2] for w in wins]
+    sd = statistics.stdev(vs)
+    print(f"\n== mood-lint: {path} ==  ({total:,} words, {len(wins)} windows of {size})")
+    print(f"    valence {statistics.mean(vs):.2f} ± {sd:.3f}   "
+          f"arousal {statistics.mean(ars):.2f} ± {statistics.stdev(ars):.3f}   "
+          f"range {max(vs) - min(vs):.2f}")
+
+    if len(wins) < MIN_WINDOWS:
+        print(f"    {len(wins)} windows — reporting, not judging. A verdict needs "
+              f"{MIN_WINDOWS} (about 25,000 words).")
+        print(f"    Twelve chapters of one finished novel ran 0.073 to 0.179. "
+              f"At this length the number is noise.")
+    elif sd >= FLOOR:
+        print(f"    the prose changes temperature. Tom's own runs 0.152 to 0.166.")
+    elif sd >= THIN:
+        print(f"    flat. Below Tom's own band (0.152 to 0.166). The scenes are not "
+              f"arriving at different altitudes.")
+    else:
+        print(f"    no weather. Under {THIN}. Every page reads at one temperature, "
+              f"whatever is happening on it.")
+
+    warm = max(wins, key=lambda w: w[1])
+    cold = min(wins, key=lambda w: w[1])
+    print(f"\n    warmest  V {warm[1]:.2f}  word {warm[0]:,}: {warm[3]}…")
+    print(f"    coldest  V {cold[1]:.2f}  word {cold[0]:,}: {cold[3]}…")
+    if warm[1] - cold[1] < 0.5:
+        print("    Those two are the extremes. Read them back to back and ask "
+              "whether they should feel the same.")
+
+    if show_windows:
+        print()
+        for i, v, a, head in sorted(wins, key=lambda w: -w[1]):
+            print(f"    V {v:.2f}  A {a:.2f}  word {i:>6,}: {head}…")
+
+
+def main(args):
+    size = 250
+    show = "--windows" in args
+    args = [a for a in args if a != "--windows"]
+    if "--window" in args:
+        i = args.index("--window")
+        size = int(args[i + 1])
+        del args[i:i + 2]
+    if not args:
+        print(__doc__.strip())
+        return 0
+    table = norms()
+    if not table:
+        print("mood-lint: the affective norms are not here yet.\n", file=sys.stderr)
+        print("  bash data/fetch-valence-arousal.sh\n", file=sys.stderr)
+        print("They are Warriner, Kuperman & Brysbaert (2013) and they belong to",
+              file=sys.stderr)
+        print("their authors, so this repository fetches them rather than",
+              file=sys.stderr)
+        print("carrying a copy. Looked in:", file=sys.stderr)
+        for d in DATA:
+            print(f"  {os.path.normpath(d)}", file=sys.stderr)
+        return 0
+    for path in args:
+        if os.path.exists(path):
+            report(path, table, size, show)
+        else:
+            print(f"mood-lint: {path}: no such file", file=sys.stderr)
+    print("\n  (report, never a rewrite. It can tell you a page has no weather."
+          "\n   What weather it should have had is yours — you know the scene.)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
